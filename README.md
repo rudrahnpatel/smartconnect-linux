@@ -174,7 +174,7 @@ Noctalia Shell on Arch Linux. Other phones, app versions and desktops may behave
 | Writing to the phone | 🟡 | Reverse-engineered; the NFS write path is not implemented yet. |
 | Receiving files the phone sends (**Send files**) | ✅ | The daemon downloads them automatically into `SmartConnect/` in your Downloads folder (never overwriting) and shows a notification. Verified on a motorola edge 70 max. Up to 256 MB per transfer. |
 | Sending files to the phone | ✅ | **Send to phone**: drop files on the GTK app's window, *Choose files…* on its Files page, right-click in GNOME Files (*Scripts → Send to phone*) or Dolphin, *Open With → Send to phone* in any file manager, or `smartconnectd send FILE…`. Verified on a motorola edge 70 max. Up to 256 MB per send. |
-| Share Hub | ❌ | Its announcements are understood in both directions (see [file-exchange.md](docs/protocol/file-exchange.md#4-share-hub-sync-service-168-cmd-20012002)); no UI yet. |
+| Share Hub | 🟡 | The GTK app's **Share Hub** tab lists what the phone put in its hub (with thumbnails) and saves files to `Downloads/SmartConnect`; *Add files…* or a drop puts PC files in the phone's hub. Adding in both directions verified on a motorola edge 70 max; Save through the daemon is new. Only one PC folder share can run at a time, see [usage](docs/usage.md#share-hub). |
 
 **Desktop app**
 

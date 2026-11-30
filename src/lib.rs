@@ -20,6 +20,7 @@ pub mod received_files;
 pub mod reconnect;
 pub mod send_to_phone;
 pub mod server;
+pub mod share_hub;
 pub mod sms;
 pub mod status;
 pub mod webcam;

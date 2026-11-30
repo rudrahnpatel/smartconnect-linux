@@ -557,11 +557,16 @@ A device announces files; the other side fetches them over File Station (§1).
 - **PC → phone (OBSERVED):** a 2001 from the PC whose `filePath` is `/<share label>/<file>` inside a
   running `smartconnect-files serve` export was acked with `syncStatus 0`, and the phone listed and
   fetched the file in Share hub.
-- **Phone → PC:** the item's `filePath` is a path under `/sdcard`, readable through the File Station
-  mount (§1). The PC's ack and fetch are not built yet.
-- Other commands seen on the channel: `2005` (empty, at every connect; INFERRED: asks for the
-  peer's hub list), `2012` `{"MobileFileSyncStatus":false}` at connect, `2008` `true`/`false`
-  (screen state, §1). `2002` (remove from the hub) was not seen yet.
+- **Phone → PC (OBSERVED):** the item's `filePath` is a path under `/sdcard`, read with File Station
+  NFS (§1; `smartconnect-files get`). The phone takes a `102001` ack with `syncStatus 0` from the PC.
+- At every connect the phone sends `2005` (empty) and then a `2001` with every item in its hub
+  (OBSERVED), so the PC's copy of the list is rebuilt on each connection. This project answers
+  `2005` by announcing its own items again (INFERRED as the intent of `2005`).
+- `2002` (remove from the hub) was not seen yet; this project sends it with the `2001` item shape
+  when a PC item is removed (INFERRED) and accepts `fileIds[].fileId` or `syncFileItems[].fileId`.
+- Other commands seen on the channel: `2012` `{"MobileFileSyncStatus":false}` at connect, `2008`
+  `true`/`false` (screen state, §1).
+- Implemented in `src/share_hub.rs`.
 
 ## Implementation readiness
 

@@ -110,6 +110,14 @@ fn write_new(path: &Path, data: &[u8]) -> Result<PathBuf> {
     anyhow::bail!("too many files named like {}", path.display())
 }
 
+/// The first of `path`, `name (1).ext`, `name (2).ext`, … that doesn't exist yet.
+pub fn free_path(path: &Path) -> Result<PathBuf> {
+    (0..1000)
+        .map(|n| if n == 0 { path.to_path_buf() } else { numbered(path, n) })
+        .find(|p| !p.exists())
+        .with_context(|| format!("too many files named like {}", path.display()))
+}
+
 /// `dir/photo.jpg` → `dir/photo (n).jpg`; `dir/archive.tar.gz` → `dir/archive.tar (n).gz`.
 fn numbered(path: &Path, n: u32) -> PathBuf {
     let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();

@@ -879,11 +879,35 @@ memory). "Sent" means the phone was offered the files: a failure on the phone's 
 back yet. `packaging/install.sh` installs the file-manager entries (the GNOME Files script only for
 a per-user install).
 
+## Share Hub
+
+Smart Connect's **Share hub** (on the phone: Smart Connect → File sharing → Share hub) is a shelf of
+files both devices can see. The GTK app's **Share Hub** tab mirrors it:
+
+- **From your phone:** what the phone put in its hub, with the phone's thumbnail. **Save** copies a
+  file into `SmartConnect/` in your Downloads folder (a notification says when it's done); the bin
+  button only removes it from this list. The phone sends its hub again at every connect.
+- **From this PC:** **Add files…** (or drop files on the page) copies them into a private hub folder
+  and puts them in the phone's hub; the phone fetches a file when you open it there. The bin button
+  removes it.
+- The daemon keeps both lists in `share-hub/hub.json` in its state folder, and the copies in
+  `share-hub/files/`. That folder alone is shared with the phone, read-only, as `/ShareHub`, by a
+  `smartconnect-files serve` the daemon starts while the hub has PC files.
+- Control socket: `hub_list`, `hub_add {paths}`, `hub_remove {fileId}`, `hub_save {fileId}`.
+
+Verified on a motorola edge 70 max: the phone's additions arrive and are acknowledged, and a PC file
+added to the hub shows up and opens on the phone. Not verified: removing an item on either side
+(the remove message's shape is inferred).
+
+**One share at a time:** the phone browses one PC folder share at a time, so while the Files page's
+*Share with the phone* is on, the hub folder can't be shared and the Share Hub tab says so. Phone →
+PC (Save) works either way.
+
 ## Not supported
 
 - ❌ Writing to the other side's storage: the phone's storage is read-only on the PC, and the
   phone can't create or change files in a shared PC folder (it can only delete them to the Trash).
-- ❌ Share Hub, and non-image files on the clipboard.
+- ❌ Non-image files on the clipboard.
 
 ## Command-line reference
 

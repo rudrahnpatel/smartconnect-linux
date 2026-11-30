@@ -171,6 +171,22 @@ fn json_command(daemon: &Daemon, v: &serde_json::Value) -> String {
             json!({ "ok": false, "message": "phone not connected" }).to_string()
         }
         // {"cmd":"sms_threads"}: (re)sync SMS from the phone; returns the cached conversation list.
+        "hub_list" => crate::share_hub::list(daemon).to_string(),
+        "hub_add" => {
+            let paths: Vec<String> = v.get("paths").and_then(serde_json::Value::as_array).map(|a| a.iter().filter_map(|p| p.as_str().map(str::to_owned)).collect()).unwrap_or_default();
+            match crate::share_hub::add(daemon, &paths) {
+                Ok(n) => json!({ "ok": true, "message": format!("added {n} file(s) to Share Hub") }).to_string(),
+                Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+            }
+        }
+        "hub_remove" => match crate::share_hub::remove(daemon, s("fileId")) {
+            Ok(()) => json!({ "ok": true, "message": "removed" }).to_string(),
+            Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+        },
+        "hub_save" => match crate::share_hub::save(daemon, s("fileId")) {
+            Ok(path) => json!({ "ok": true, "message": format!("saving to {}", path.display()), "path": path }).to_string(),
+            Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+        },
         "send_files" => {
             let paths: Vec<String> = v.get("paths").and_then(serde_json::Value::as_array).map(|a| a.iter().filter_map(|p| p.as_str().map(str::to_owned)).collect()).unwrap_or_default();
             match crate::send_to_phone::send(daemon, &paths) {
