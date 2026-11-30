@@ -169,6 +169,20 @@ if [ -n "$display_script" ]; then
     run kbuildsycoca6 2>/dev/null || true
   fi
 fi
+# ---- "Send to phone" in file managers ----
+say "Adding \"Send to phone\" to file managers"
+send_script=""
+if [ -n "$desktop_script" ]; then
+  send_script="s|smartconnectd send|$(sed_escape "$BIN_DIR")/smartconnectd send|"
+fi
+# Open With in any file manager (hidden from the app grid).
+install_filtered 644 "$ROOT/packaging/dev.smartconnect.SendToPhone.desktop" "$APPS_DIR/dev.smartconnect.SendToPhone.desktop" "$send_script"
+# Dolphin's right-click menu (KF6 needs it executable).
+install_filtered 755 "$ROOT/packaging/file-managers/dev.smartconnect.send-to-phone.desktop" "$SHARE_DIR/kio/servicemenus/dev.smartconnect.send-to-phone.desktop" "$send_script"
+# GNOME Files: right-click → Scripts → Send to phone (Nautilus reads scripts per user only).
+if [ "$PREFIX" = "$HOME/.local" ]; then
+  install_filtered 755 "$ROOT/packaging/file-managers/Send to phone" "$SHARE_DIR/nautilus/scripts/Send to phone" "$send_script"
+fi
 # Older instructions installed the launcher under this name.
 old_desktop="$APPS_DIR/smartconnect-gui.desktop"
 if [ -f "$old_desktop" ] && grep -q '^Exec=.*smartconnect-gui' "$old_desktop"; then

@@ -4,6 +4,7 @@ mod apps;
 mod daemon;
 mod crosscontrol;
 mod display;
+mod send;
 mod files;
 mod icons;
 mod lastdevice;

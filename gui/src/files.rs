@@ -347,6 +347,7 @@ impl FilesPage {
             .margin_start(12)
             .margin_end(12)
             .build();
+        column.append(&crate::send::section(toasts));
         column.append(&card);
         column.append(&quick_group);
         column.append(&group);

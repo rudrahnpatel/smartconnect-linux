@@ -53,6 +53,7 @@ for b in "${BINS[@]}"; do
   remove "$BIN_DIR/$b"
 done
 remove "$APPS_DIR/$APP_ID.desktop" "$APPS_DIR/dev.smartconnect.Display.desktop" "$ICON_DIR/$APP_ID.svg"
+remove "$APPS_DIR/dev.smartconnect.SendToPhone.desktop" "$SHARE_DIR/kio/servicemenus/dev.smartconnect.send-to-phone.desktop" "$SHARE_DIR/nautilus/scripts/Send to phone"
 old_desktop="$APPS_DIR/smartconnect-gui.desktop"
 if [ -f "$old_desktop" ] && grep -q '^Exec=.*smartconnect-gui' "$old_desktop"; then
   remove "$old_desktop"

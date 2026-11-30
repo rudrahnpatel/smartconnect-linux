@@ -218,6 +218,11 @@ impl LocalClipboard {
 
     /// Where the phone fetches our offers: the daemon's TLS `port` and its certificate's
     /// `fingerprint` (lowercase hex SHA-256). Call once at startup.
+    pub fn fex_endpoint(&self) -> Option<(u16, String)> {
+        self.fex_endpoint.get().cloned()
+    }
+
+    /// Sets where the phone fetches our offers.
     pub fn set_fex_endpoint(&self, port: u16, fingerprint: String) {
         let _ = self.fex_endpoint.set((port, fingerprint));
     }

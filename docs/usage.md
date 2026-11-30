@@ -861,11 +861,29 @@ what was saved, or why receiving failed.
 - Folders keep their structure; names that would leave the folder (`..`, absolute paths, hidden
   names) are skipped.
 
+## Sending files to the phone
+
+Any of these sends files the way the phone's own **Send files** does; the phone downloads them at
+once:
+
+- **GTK app:** drop files anywhere on the window, or *Files → Send and receive → Choose files…*.
+  *Received files → Open* opens the folder the phone's files arrive in.
+- **GNOME Files:** select files, right-click → *Scripts → Send to phone*.
+- **Dolphin:** right-click → *Send to phone*.
+- **Any file manager:** *Open With → Send to phone* (installed as a hidden application).
+- **Terminal:** `smartconnectd send FILE…` (`--notify` also reports the outcome as a desktop
+  notification, which the file-manager entries use).
+
+Folders can't be sent, only files; the total is limited to 256 MB per send (the files are zipped in
+memory). "Sent" means the phone was offered the files: a failure on the phone's side is not reported
+back yet. `packaging/install.sh` installs the file-manager entries (the GNOME Files script only for
+a per-user install).
+
 ## Not supported
 
 - ❌ Writing to the other side's storage: the phone's storage is read-only on the PC, and the
   phone can't create or change files in a shared PC folder (it can only delete them to the Trash).
-- ❌ Sending files to the phone, Share Hub, and non-image files on the clipboard.
+- ❌ Share Hub, and non-image files on the clipboard.
 
 ## Command-line reference
 

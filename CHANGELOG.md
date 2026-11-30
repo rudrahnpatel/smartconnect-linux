@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The READM
 
 ### Added
 
+- **Send to phone:** send files to the phone from the GTK app (drop files on the window, or *Files → Choose files…*), from GNOME Files (*Scripts → Send to phone*), Dolphin's right-click menu, any file manager's *Open With*, or `smartconnectd send FILE…`. The Files page also opens the folder received files go to.
+- `smartconnect-files get --phone-path … --out FILE` copies one file from the phone.
 - Files the phone sends with Smart Connect's **Send files** are received automatically into `SmartConnect/` in the Downloads folder, with a desktop notification. Before, the phone's transfer stayed at 0 %.
 
 ### Fixed

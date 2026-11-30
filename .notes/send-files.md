@@ -1,4 +1,4 @@
-# Receiving "Send files" from the phone
+# Send files, both directions
 
 ## What
 
@@ -24,6 +24,19 @@ saves them to `SmartConnect/` in the XDG download directory, with a desktop noti
 - A subfolder of Downloads (the user's choice) keeps phone files together.
 - Limits come from the existing client: archive in memory, 256 MB cap, 120 s download timeout.
   Streaming to disk is the follow-up for large videos.
+
+## PC → phone
+
+- `src/send_to_phone.rs` (control command `send_files {paths}`) zips the files into the clipboard's
+  fex registry, served on the daemon port by `fex_host`, and sends the clipboard image's service 2
+  offer with `serviceId 0`. The phone accepted it on the first try.
+- Front ends all call `smartconnectd send` / `send_files`: the GTK `send.rs` (file chooser, a
+  window-wide `DropTarget` for `GdkFileList`, Received files → Open), a hidden `.desktop` with
+  `MimeType=` for *Open With*, a Nautilus script (Nautilus has no other user-level menu hook without
+  nautilus-python) and a Dolphin service menu. `--notify` reports through `notify-send` since file
+  managers have no terminal.
+- "Sent" is reported when the offer goes out, not when the phone finishes; wiring the fex
+  `status` back to the caller is a follow-up.
 
 ## Next
 

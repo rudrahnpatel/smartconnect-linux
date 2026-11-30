@@ -612,6 +612,8 @@ impl Ui {
         toolbar.add_top_bar(&header);
         toolbar.add_bottom_bar(&switcher_bar);
         toolbar.set_content(Some(&toasts));
+        // Files dropped anywhere on the window are sent to the phone.
+        crate::send::add_drop_target(&toolbar, &toasts);
 
         let window = adw::ApplicationWindow::builder()
             .application(app)

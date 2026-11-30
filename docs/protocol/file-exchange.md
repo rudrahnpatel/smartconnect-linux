@@ -426,7 +426,14 @@ advert with `serviceId = 0` and `srcServiceId 19` on the envelope:
 `{"ver":"1.0.0","cmd":2,"serviceId":0,"port":<port>,"fingerprint":"<fingerprint>","token":"<token>",
 "autoDownload":false,"specifiedPath":false,"errorcode":0}`. The phone's transfer screen stays at
 0 % until the PC pulls the offer with the protocol below; a zip with the plain file names follows.
-The daemon pulls it at once (`src/received_files.rs`). PC → phone direct send is not yet known.
+The daemon pulls it at once (`src/received_files.rs`).
+
+**Send files, PC → phone (OBSERVED on a device).** The reverse works with the clipboard image's
+offer shape and `serviceId 0`: the PC serves the zip on its control port (§3, as for clipboard
+images) and sends `WsData{serviceId:2, srcServiceId:2, data:{"ver":"1.0","cmd":1,"serviceId":0,
+"requestId":"<taskId>","port":<port>,"fingerprint":"<fingerprint>","token":"<token>","fexId":0,
+"autoDownload":false}}`. The phone connected within ~20 ms, acked `sendRequest`, downloaded the zip
+and sent `status` type 1 (`src/send_to_phone.rs`).
 
 ### The LAN pull protocol: HTTPS + a WebSocket of text frames (OBSERVED on a device)
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Send to phone
+Comment=Send files to the phone connected with Smart Connect
+Icon=dev.smartconnect.Linux
+Exec=smartconnectd send --notify %F
+Terminal=false
+NoDisplay=true
+Categories=Utility;
+# Listed in file managers' "Open With" for these types. Hidden from the app grid.
+MimeType=application/octet-stream;application/pdf;application/zip;application/vnd.android.package-archive;text/plain;image/jpeg;image/png;image/gif;image/webp;image/heic;video/mp4;video/x-matroska;video/webm;audio/mpeg;audio/ogg;audio/flac;application/msword;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.text;
