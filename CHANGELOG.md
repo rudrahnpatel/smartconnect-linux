@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The READM
 
 ## [Unreleased]
 
+### Added
+
+- Files the phone sends with Smart Connect's **Send files** are received automatically into `SmartConnect/` in the Downloads folder, with a desktop notification. Before, the phone's transfer stayed at 0 %.
+
 ### Fixed
 
 - Clipboard Linux → phone on GNOME: GNOME has no data-control protocol, so `wl-paste --watch` refused to run and copies on the PC never reached the phone. The daemon now follows the clipboard through Xwayland (XFixes) there; password-manager copies are still skipped.

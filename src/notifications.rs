@@ -126,6 +126,13 @@ impl Notifier {
         }
     }
 
+    /// Shows an informational notification from the daemon itself (e.g. files received).
+    pub async fn notify_info(&self, summary: &str, body: &str) {
+        if let Err(e) = self.proxy.notify("Smart Connect", 0, "document-save", summary, body, &[], HashMap::new(), -1).await {
+            debug!("notifications: local notification failed: {e}");
+        }
+    }
+
     /// Handles one svc 5/37 frame from the phone.
     pub async fn handle(self: &Arc<Self>, service_id: i64, n: &Value) {
         let Some(key) = n.get("key").and_then(Value::as_str) else { return };

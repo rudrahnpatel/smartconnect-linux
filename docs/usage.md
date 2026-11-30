@@ -847,11 +847,25 @@ runs, the paired phone can read everything visible under the shared folder (see
 > (All files and the category views), image and video thumbnails, and delete-to-Trash. Not tried
 > yet: very large folders.
 
+## Receiving files from the phone
+
+On the phone, share files to the PC with Smart Connect's **Send files** (direct send). The daemon
+downloads them as soon as the phone offers them and saves them to `SmartConnect/` inside your
+Downloads folder (`XDG_DOWNLOAD_DIR`, usually `~/Downloads/SmartConnect`). A file that already
+exists is never overwritten: the new one is saved as `name (1).ext`. A desktop notification says
+what was saved, or why receiving failed.
+
+- Verified on a motorola edge 70 max with single photos and screenshots.
+- A transfer may be up to 256 MB (it is held in memory while downloading) and must finish within
+  two minutes; bigger transfers fail with a notification.
+- Folders keep their structure; names that would leave the folder (`..`, absolute paths, hidden
+  names) are skipped.
+
 ## Not supported
 
 - ❌ Writing to the other side's storage: the phone's storage is read-only on the PC, and the
   phone can't create or change files in a shared PC folder (it can only delete them to the Trash).
-- ❌ One-shot file transfer (push/pull), and files or images on the clipboard.
+- ❌ Sending files to the phone, Share Hub, and non-image files on the clipboard.
 
 ## Command-line reference
 

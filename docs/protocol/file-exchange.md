@@ -421,6 +421,13 @@ clipboard image it carries `requestId = "5"`, `serviceId = 9` (clipboard), `port
 family: `FileExReceiveData` adds `fexId` + `token` for the receive/PC→phone direction;
 `FileExData`/`FileExPc2PhoneBeforeParamsData` are richer variants carrying `ip`/`cmd`.)
 
+**Send files (direct send), phone → PC (OBSERVED on a device, Smart Connect 09.0.4).** The same
+advert with `serviceId = 0` and `srcServiceId 19` on the envelope:
+`{"ver":"1.0.0","cmd":2,"serviceId":0,"port":<port>,"fingerprint":"<fingerprint>","token":"<token>",
+"autoDownload":false,"specifiedPath":false,"errorcode":0}`. The phone's transfer screen stays at
+0 % until the PC pulls the offer with the protocol below; a zip with the plain file names follows.
+The daemon pulls it at once (`src/received_files.rs`). PC → phone direct send is not yet known.
+
 ### The LAN pull protocol: HTTPS + a WebSocket of text frames (OBSERVED on a device)
 
 Recovered from a live phone (offers triggered at will with service 17 `cmd 2`, the phone's own
@@ -517,6 +524,37 @@ would need a small addition to the client.
 See [clipboard.md](clipboard.md#image-and-file-clips) for the service-9 signalling that precedes this.
 
 ---
+
+## 4. Share Hub sync (service 168, cmd 2001/2002)
+
+What the phone's **Share hub** screen uses (OBSERVED on a device, Smart Connect 09.0.4). It is not
+the service 30 MOUNT of §2: it rides the File Station service 168 channel, and carries no file bytes.
+A device announces files; the other side fetches them over File Station (§1).
+
+```jsonc
+// either side -> the other: WsData{serviceId:168, srcServiceId:168, data:{ver:"1.0", cmd:2001, data:"<json string>"}}
+{ "size": 1, "syncFileItems": [ {
+    "fileId":   "<device-id>.<b64(filePath)>",
+    "fileName": "<b64(name)>",            "filePath": "<b64(absolute path on the sender)>",
+    "fileSize": 1187469, "fileType": 1,   "fileSource": 0,
+    "createTime": <ms>, "updateTime": <ms>, "content": "", "extra": "",
+    "iconBase64": "<base64 JPEG thumbnail, ~24 KB>",
+    "device": { "deviceId": "<device-id>", "deviceName": "<b64(name)>", "deviceType": 1 } } ] }
+
+// the receiver acknowledges with cmd 102001 (= 100000 + 2001):
+{ "fileIds": [ { "fileId": "<same fileId>", "syncStatus": 0, "extra": "" } ] }
+```
+
+- Base64 fields are Android `Base64.DEFAULT` (76-column lines, trailing newline). `deviceType` is 1
+  for the phone (OBSERVED); a PC announcement with `deviceType` 2 was accepted.
+- **PC → phone (OBSERVED):** a 2001 from the PC whose `filePath` is `/<share label>/<file>` inside a
+  running `smartconnect-files serve` export was acked with `syncStatus 0`, and the phone listed and
+  fetched the file in Share hub.
+- **Phone → PC:** the item's `filePath` is a path under `/sdcard`, readable through the File Station
+  mount (§1). The PC's ack and fetch are not built yet.
+- Other commands seen on the channel: `2005` (empty, at every connect; INFERRED: asks for the
+  peer's hub list), `2012` `{"MobileFileSyncStatus":false}` at connect, `2008` `true`/`false`
+  (screen state, §1). `2002` (remove from the hub) was not seen yet.
 
 ## Implementation readiness
 

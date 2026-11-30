@@ -16,6 +16,7 @@ pub mod notifications;
 pub mod pairing;
 pub mod pc_lock;
 pub mod proto;
+pub mod received_files;
 pub mod reconnect;
 pub mod server;
 pub mod sms;

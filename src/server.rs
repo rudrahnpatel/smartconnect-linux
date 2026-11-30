@@ -565,6 +565,7 @@ where
                             }
                             if msg.service_id == clipboard::SERVICE_FILE_EX {
                                 clipboard::on_file_ex(peer.ip().to_canonical(), d, daemon.clipboard.clone());
+                                crate::received_files::on_file_ex(peer.ip().to_canonical(), d, daemon.notifier.get().cloned());
                             }
                             if matches!(msg.service_id, notifications::SERVICE_NOTIFY | notifications::SERVICE_NOTIFY_WIDGET) {
                                 if let Some(n) = daemon.notifier.get() {
