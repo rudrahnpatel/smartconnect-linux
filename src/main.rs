@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::{Result, bail};
+use anyhow::{Context as _, Result, bail};
 use clap::Parser;
 use tokio::net::TcpListener;
 use tracing::info;
@@ -76,6 +76,15 @@ enum Cmd {
     Subscribe,
     /// Show a fresh pairing QR (for a new phone).
     Pair,
+    /// Send files to the connected phone (like the phone's own Send files).
+    Send {
+        /// The files to send.
+        #[arg(required = true)]
+        files: Vec<std::path::PathBuf>,
+        /// Also report the outcome as a desktop notification (for file-manager menus).
+        #[arg(long)]
+        notify: bool,
+    },
 }
 
 #[tokio::main]
@@ -84,8 +93,12 @@ async fn main() -> Result<()> {
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .init();
     let args = Args::parse();
+    if let Some(Cmd::Send { files, notify }) = &args.command {
+        return send_files(files, *notify).await;
+    }
     if let Some(cmd) = &args.command {
         let cmd = match cmd {
+            Cmd::Send { .. } => unreachable!(),
             Cmd::Connect => "connect",
             Cmd::Disconnect => "disconnect",
             Cmd::Status => "status",
@@ -250,4 +263,32 @@ fn default_state_dir() -> PathBuf {
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
         .unwrap_or_else(|| PathBuf::from("."));
     base.join("smartconnect-linux")
+}
+
+/// `smartconnectd send FILE…`: asks the daemon to offer `files` to the phone.
+async fn send_files(files: &[std::path::PathBuf], notify: bool) -> Result<()> {
+    let paths: Vec<String> = files
+        .iter()
+        .map(|f| std::fs::canonicalize(f).map(|p| p.to_string_lossy().into_owned()).with_context(|| format!("{}", f.display())))
+        .collect::<Result<_>>()?;
+    let result = smartconnect::control::request_json(&serde_json::json!({ "cmd": "send_files", "paths": paths })).await;
+    let (ok, message) = match &result {
+        Ok(v) => (v.get("ok").and_then(serde_json::Value::as_bool) == Some(true), v.get("message").and_then(serde_json::Value::as_str).unwrap_or_default().to_owned()),
+        Err(e) => (false, format!("{e:#}")),
+    };
+    if notify {
+        let names: Vec<String> = files.iter().filter_map(|f| f.file_name().map(|n| n.to_string_lossy().into_owned())).collect();
+        let (summary, body) = if ok {
+            ("Sent to your phone".to_owned(), names.join(", "))
+        } else {
+            ("Couldn't send to your phone".to_owned(), message.clone())
+        };
+        let _ = std::process::Command::new("notify-send").args(["-a", "Smart Connect", "-i", "phone-symbolic", &summary, &body]).status();
+    }
+    if ok {
+        println!("{message}");
+        Ok(())
+    } else {
+        anyhow::bail!("{message}")
+    }
 }

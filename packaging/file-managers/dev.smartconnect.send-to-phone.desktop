@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=application/octet-stream;all/allfiles;
+Actions=sendToPhone
+X-KDE-Priority=TopLevel
+
+[Desktop Action sendToPhone]
+Name=Send to phone
+Icon=dev.smartconnect.Linux
+Exec=smartconnectd send --notify %F

@@ -55,6 +55,20 @@ fn main() -> Result<()> {
                 nfs::list_root(&id, &target).await
             })
         }
+        Some("get") => {
+            // One file from the phone to a local path: `get --phone-path /sdcard/… --out FILE`.
+            let dir = flag(&args, "--state-dir").map(PathBuf::from).unwrap_or_else(Identity::default_dir);
+            let id = Identity::load_or_create(&dir).context("loading the TLS identity")?;
+            let phone_path = req(&args, "--phone-path")?;
+            let out = PathBuf::from(req(&args, "--out")?);
+            let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+            rt.block_on(async {
+                let target = resolve_target(&args, &id).await?;
+                let n = nfs::get_file(&id, &target, &phone_path, &out).await?;
+                println!("{n} bytes written to {}", out.display());
+                Ok(())
+            })
+        }
         Some("mount") => {
             // First, before any thread exists: SIGINT/SIGTERM/SIGHUP unmount cleanly.
             fuse::install_signal_handler();
@@ -113,6 +127,8 @@ USAGE (phone → PC, browse the phone's storage):
       print our TLS cert fingerprint (the `fp` for the cmd=1001 handshake)
   smartconnect-files list [--path /sdcard] [--state-dir DIR]
       list the phone's export root (handshakes with the phone via the daemon)
+  smartconnect-files get --phone-path /sdcard/DIR/FILE --out FILE [--state-dir DIR]
+      copy one file from the phone to FILE (used by Share Hub's Save)
   smartconnect-files mount --mountpoint DIR [--path /sdcard] [--state-dir DIR]
       mount the phone's storage (read-only) as a FUSE filesystem at DIR
 

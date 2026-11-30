@@ -1,0 +1,4 @@
+#!/bin/sh
+# GNOME Files (Nautilus) script: right-click files → Scripts → Send to phone.
+# Nautilus runs it in the folder of the selection, with the selected names as arguments.
+exec smartconnectd send --notify -- "$@"

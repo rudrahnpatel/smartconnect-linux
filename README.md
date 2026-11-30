@@ -172,7 +172,9 @@ Noctalia Shell on Arch Linux. Other phones, app versions and desktops may behave
 | Phone files in the Noctalia panel | 🟡 | The *Phone files* tile: **Mount**, then **Open** and **Unmount**, with the mount folder in the plugin settings. Wraps the verified helper. |
 | Share a PC folder to the phone | ✅ | `smartconnect-files serve`, or *Share with the phone* on the GTK app's Files page: the phone browses a folder (default: your home folder, hidden files excluded) in Smart Connect's **Files tab** (All files, Recents, Images, Videos, …, with thumbnails) and Android's file browser. It can open and copy files, and delete them to your Trash (switchable off). Verified on a phone. Needs TCP 2049 open in your Wi-Fi's firewall zone; video thumbnails need `ffmpeg`. |
 | Writing to the phone | 🟡 | Reverse-engineered; the NFS write path is not implemented yet. |
-| File transfer (push/pull single files) | ❌ | Separate "fex" transport; see [file-exchange.md](docs/protocol/file-exchange.md). No send/receive UI; `smartconnect-fex pull` only fetches an offer whose coordinates you already have. |
+| Receiving files the phone sends (**Send files**) | ✅ | The daemon downloads them automatically into `SmartConnect/` in your Downloads folder (never overwriting) and shows a notification. Verified on a motorola edge 70 max. Up to 256 MB per transfer. |
+| Sending files to the phone | ✅ | **Send to phone**: drop files on the GTK app's window, *Choose files…* on its Files page, right-click in GNOME Files (*Scripts → Send to phone*) or Dolphin, *Open With → Send to phone* in any file manager, or `smartconnectd send FILE…`. Verified on a motorola edge 70 max. Up to 256 MB per send. |
+| Share Hub | 🟡 | The GTK app's **Share Hub** tab lists what the phone put in its hub (with thumbnails) and saves files to `Downloads/SmartConnect`; *Add files…* or a drop puts PC files in the phone's hub. Adding in both directions verified on a motorola edge 70 max; Save through the daemon is new. Only one PC folder share can run at a time, see [usage](docs/usage.md#share-hub). |
 
 **Desktop app**
 

@@ -847,11 +847,67 @@ runs, the paired phone can read everything visible under the shared folder (see
 > (All files and the category views), image and video thumbnails, and delete-to-Trash. Not tried
 > yet: very large folders.
 
+## Receiving files from the phone
+
+On the phone, share files to the PC with Smart Connect's **Send files** (direct send). The daemon
+downloads them as soon as the phone offers them and saves them to `SmartConnect/` inside your
+Downloads folder (`XDG_DOWNLOAD_DIR`, usually `~/Downloads/SmartConnect`). A file that already
+exists is never overwritten: the new one is saved as `name (1).ext`. A desktop notification says
+what was saved, or why receiving failed.
+
+- Verified on a motorola edge 70 max with single photos and screenshots.
+- A transfer may be up to 256 MB (it is held in memory while downloading) and must finish within
+  two minutes; bigger transfers fail with a notification.
+- Folders keep their structure; names that would leave the folder (`..`, absolute paths, hidden
+  names) are skipped.
+
+## Sending files to the phone
+
+Any of these sends files the way the phone's own **Send files** does; the phone downloads them at
+once:
+
+- **GTK app:** drop files anywhere on the window, or *Files → Send and receive → Choose files…*.
+  *Received files → Open* opens the folder the phone's files arrive in.
+- **GNOME Files:** select files, right-click → *Scripts → Send to phone*.
+- **Dolphin:** right-click → *Send to phone*.
+- **Any file manager:** *Open With → Send to phone* (installed as a hidden application).
+- **Terminal:** `smartconnectd send FILE…` (`--notify` also reports the outcome as a desktop
+  notification, which the file-manager entries use).
+
+Folders can't be sent, only files; the total is limited to 256 MB per send (the files are zipped in
+memory). "Sent" means the phone was offered the files: a failure on the phone's side is not reported
+back yet. `packaging/install.sh` installs the file-manager entries (the GNOME Files script only for
+a per-user install).
+
+## Share Hub
+
+Smart Connect's **Share hub** (on the phone: Smart Connect → File sharing → Share hub) is a shelf of
+files both devices can see. The GTK app's **Share Hub** tab mirrors it:
+
+- **From your phone:** what the phone put in its hub, with the phone's thumbnail. **Save** copies a
+  file into `SmartConnect/` in your Downloads folder (a notification says when it's done); the bin
+  button only removes it from this list. The phone sends its hub again at every connect.
+- **From this PC:** **Add files…** (or drop files on the page) copies them into a private hub folder
+  and puts them in the phone's hub; the phone fetches a file when you open it there. The bin button
+  removes it.
+- The daemon keeps both lists in `share-hub/hub.json` in its state folder, and the copies in
+  `share-hub/files/`. That folder alone is shared with the phone, read-only, as `/ShareHub`, by a
+  `smartconnect-files serve` the daemon starts while the hub has PC files.
+- Control socket: `hub_list`, `hub_add {paths}`, `hub_remove {fileId}`, `hub_save {fileId}`.
+
+Verified on a motorola edge 70 max: the phone's additions arrive and are acknowledged, and a PC file
+added to the hub shows up and opens on the phone. Not verified: removing an item on either side
+(the remove message's shape is inferred).
+
+**One share at a time:** the phone browses one PC folder share at a time, so while the Files page's
+*Share with the phone* is on, the hub folder can't be shared and the Share Hub tab says so. Phone →
+PC (Save) works either way.
+
 ## Not supported
 
 - ❌ Writing to the other side's storage: the phone's storage is read-only on the PC, and the
   phone can't create or change files in a shared PC folder (it can only delete them to the Trash).
-- ❌ One-shot file transfer (push/pull), and files or images on the clipboard.
+- ❌ Non-image files on the clipboard.
 
 ## Command-line reference
 

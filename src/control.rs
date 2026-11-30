@@ -171,6 +171,29 @@ fn json_command(daemon: &Daemon, v: &serde_json::Value) -> String {
             json!({ "ok": false, "message": "phone not connected" }).to_string()
         }
         // {"cmd":"sms_threads"}: (re)sync SMS from the phone; returns the cached conversation list.
+        "hub_list" => crate::share_hub::list(daemon).to_string(),
+        "hub_add" => {
+            let paths: Vec<String> = v.get("paths").and_then(serde_json::Value::as_array).map(|a| a.iter().filter_map(|p| p.as_str().map(str::to_owned)).collect()).unwrap_or_default();
+            match crate::share_hub::add(daemon, &paths) {
+                Ok(n) => json!({ "ok": true, "message": format!("added {n} file(s) to Share Hub") }).to_string(),
+                Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+            }
+        }
+        "hub_remove" => match crate::share_hub::remove(daemon, s("fileId")) {
+            Ok(()) => json!({ "ok": true, "message": "removed" }).to_string(),
+            Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+        },
+        "hub_save" => match crate::share_hub::save(daemon, s("fileId")) {
+            Ok(path) => json!({ "ok": true, "message": format!("saving to {}", path.display()), "path": path }).to_string(),
+            Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+        },
+        "send_files" => {
+            let paths: Vec<String> = v.get("paths").and_then(serde_json::Value::as_array).map(|a| a.iter().filter_map(|p| p.as_str().map(str::to_owned)).collect()).unwrap_or_default();
+            match crate::send_to_phone::send(daemon, &paths) {
+                Ok(_) => json!({ "ok": true, "message": format!("offered {} file(s) to the phone", paths.len()) }).to_string(),
+                Err(e) => json!({ "ok": false, "message": format!("{e:#}") }).to_string(),
+            }
+        }
         "sms_threads" => {
             crate::sms::request_sync(daemon);
             let st = crate::sms::store().lock().unwrap();
@@ -217,6 +240,18 @@ fn json_command(daemon: &Daemon, v: &serde_json::Value) -> String {
 
 /// Client side: send one command to the running daemon and print its JSON answer
 /// (`subscribe` keeps printing until interrupted).
+/// Sends one JSON request line to the running daemon and returns its JSON reply.
+pub async fn request_json(line: &serde_json::Value) -> Result<serde_json::Value> {
+    let path = socket_path();
+    let stream = UnixStream::connect(&path)
+        .await
+        .with_context(|| format!("is smartconnectd running? ({})", path.display()))?;
+    let (rd, mut wr) = stream.into_split();
+    wr.write_all(format!("{line}\n").as_bytes()).await?;
+    let reply = BufReader::new(rd).lines().next_line().await?.context("smartconnectd closed the control socket")?;
+    Ok(serde_json::from_str(&reply)?)
+}
+
 pub async fn request(cmd: &str) -> Result<()> {
     let path = socket_path();
     let stream = UnixStream::connect(&path)
